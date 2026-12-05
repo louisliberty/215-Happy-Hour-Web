@@ -31,6 +31,10 @@ const DEAL_TYPES = [
   ['food', 'Food'], ['oysters', 'Oysters'],
 ];
 const LATE_NIGHT_START = 21 * 60;
+// "Center City" is the whole downtown and has its own page (/guides/center-city/); bars tagged with it are around Broad & City Hall
+const HOOD_RENAME = { 'Center City': 'Avenue of the Arts / City Hall' };
+const hoodName = (n) => HOOD_RENAME[(n || '').trim()] || n;
+const CENTER_CITY_HOODS = ['Rittenhouse', 'Midtown Village / Wash Sq West', 'Midtown Village', 'Washington Square West', 'Avenue of the Arts / City Hall', 'Center City', 'Old City / Society Hill', 'Old City', 'Society Hill', 'Logan Square', 'Chinatown'];
 
 /* ---------- small helpers ---------- */
 const esc = (s = '') => String(s)
@@ -213,8 +217,8 @@ function buildModel(rows) {
       slugs.add(slug);
       const generic = /^bar \/ restaurant/.test(type);
       venues.set(key, {
-        slug, name: r.name, hood: r.neighborhood || 'Philadelphia',
-        hoodSlug: slugify(r.neighborhood || 'philadelphia'),
+        slug, name: r.name, hood: hoodName(r.neighborhood) || 'Philadelphia',
+        hoodSlug: slugify(hoodName(r.neighborhood) || 'philadelphia'),
         address: r.address, phone: r.phone, website: r.website, instagram: r.instagram,
         lat: parseFloat(r.lat), lng: parseFloat(r.lng), vibe: r.vibe || (generic ? '' : r.type), about: r.about || '',
         featured: false, classic: false, sample: false, verified: '', blocks: [],
@@ -353,7 +357,7 @@ function filterBar({ when = 'any', showWhen = true, showHood = true, hoods = [],
 <p class="results" id="results" aria-live="polite"></p>`;
 }
 
-function shell(p, { title, description, body, schema, page = {}, venues, hoods, noindex = false }) {
+function shell(p, { title, description, body, schema, page = {}, venues, hoods, hoodLinks, noindex = false }) {
   const featured = venues.filter((v) => v.featured);
   const css = href(p, '').replace(/index\.html$/, '') + 'styles.css?v=' + ASSET_V;
   const js = href(p, '').replace(/index\.html$/, '') + 'app.js?v=' + ASSET_V;
@@ -379,7 +383,7 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema)}</script
     <h2 class="rail-h">Select a day</h2>
     <ul class="daynav">${dayNav}</ul>
     <h2 class="rail-h rail-h-hoods">Neighborhoods</h2>
-    <ul class="hoodnav">${hoods.map((h) => `<li><a href="${href(p, `neighborhoods/${h.slug}/`)}">${esc(h.name)}</a> <span title="${h.hhCount} with happy hours listed">${h.count}</span></li>`).join('')}</ul>
+    <ul class="hoodnav">${(hoodLinks || hoods.map((h) => ({ name: h.name, url: `neighborhoods/${h.slug}/`, count: h.count, hhCount: h.hhCount }))).map((h) => `<li><a href="${href(p, h.url)}">${esc(h.name)}</a> <span title="${h.hhCount} with happy hours listed">${h.count}</span></li>`).join('')}</ul>
   </aside>
   <main id="main" class="main">${body}</main>
   <aside class="rail rail-right">
@@ -438,7 +442,7 @@ function weekExport(venues, blocked, specialRows = []) {
       if (blocked && blocked.has(addrKey(r.address))) continue;
       const st = toMin(r.start), en = toMin(r.end);
       for (const d of parseDays(r.days)) {
-        rows.push([dates[d], DAY_FULL[d], r.name, r.neighborhood || '', r.address, hm(st), hm(en), r.special, yes(r.happy_hour) ? 'Happy hour daily special' : 'Daily special', r.verified, r.source_url, st ?? 9999, d]);
+        rows.push([dates[d], DAY_FULL[d], r.name, hoodName(r.neighborhood) || '', r.address, hm(st), hm(en), r.special, yes(r.happy_hour) ? 'Happy hour daily special' : 'Daily special', r.verified, r.source_url, st ?? 9999, d]);
       }
     }
   }
@@ -559,9 +563,16 @@ async function main() {
   const hoods = [...hoodMap.values()].map((h) => ({ ...h, count: h.venues.length, hhCount: h.venues.filter((v) => v.blocks.length).length }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const hhVenues = venues.filter((v) => v.blocks.length);
-  const hoodGrid = (from) => `<ul class="hood-grid">${hoods.map((h) => `<li><a href="${href(from, `neighborhoods/${h.slug}/`)}"><strong>${esc(h.name)}</strong><span>${h.count} ${h.count === 1 ? 'bar' : 'bars'}${h.hhCount ? ` · ${h.hhCount} with happy hours` : ''}</span></a></li>`).join('')}</ul>`;
+  // neighborhood lists: every neighborhood page, plus Center City pointing to its guide once that guide is live
+  const CENTER_CITY = new Set(CENTER_CITY_HOODS.map(slugify));
+  const ccCount = hhVenues.filter((v) => CENTER_CITY.has(v.hoodSlug)).length;
+  const hoodLinks = [...hoods.map((h) => ({ name: h.name, url: `neighborhoods/${h.slug}/`, count: h.count, hhCount: h.hhCount })),
+    ...(ccCount >= 5 ? [{ name: 'Center City', url: 'guides/center-city/', count: ccCount, hhCount: ccCount, all: true }] : [])]
+    .sort((a, b) => a.name.localeCompare(b.name));
+  console.log(`Avenue of the Arts / City Hall: ${(hoodMap.get(slugify('Avenue of the Arts / City Hall'))?.venues || []).map((v) => `${v.name} (${v.address})`).join('; ')}`);
+  const hoodGrid = (from) => `<ul class="hood-grid">${hoodLinks.map((h) => `<li${h.all ? ' class="hood-all"' : ''}><a href="${href(from, h.url)}"><strong>${esc(h.name)}</strong><span>${h.all ? `All of downtown · ${h.count} with happy hours` : `${h.count} ${h.count === 1 ? 'bar' : 'bars'}${h.hhCount ? ` · ${h.hhCount} with happy hours` : ''}`}</span></a></li>`).join('')}</ul>`;
   const dirList = (from, list) => `<ul class="dir-list">${list.map((v) => `<li><a href="${href(from, `bar/${v.slug}/`)}">${esc(v.name)}</a><span>${esc(v.address || '')}${v.vibe ? ' · ' + esc(v.vibe) : ''}</span></li>`).join('')}</ul>`;
-  const ctx = { venues, hoods };
+  const ctx = { venues, hoods, hoodLinks };
   const pairs = (filter = () => true) => venues.flatMap((v) => v.blocks.filter((b) => filter(v, b)).map((b) => [v, b]))
     .sort((x, y) => x[1].start - y[1].start || x[0].name.localeCompare(y[0].name));
   const listHTML = (from, items, opts = {}) => items.length
@@ -661,7 +672,6 @@ ${filterBar({ when: 'any', hoods, items: weekend })}${listHTML('weekend/index.ht
 
   // Guides: each fills itself from the data and is published only once it has GUIDE_MIN bars
   const GUIDE_MIN = 5;
-  const CENTER_CITY = new Set(['Rittenhouse', 'Midtown Village / Wash Sq West', 'Midtown Village', 'Washington Square West', 'Center City', 'Old City / Society Hill', 'Old City', 'Society Hill', 'Logan Square', 'Chinatown'].map(slugify));
   const priceOf = (d) => { const s = splitDeal(d); if (!s.price || /off|half|%|bogo/i.test(s.price)) return null; const n = parseFloat(s.price.replace(/[^0-9.]/g, '')); return isFinite(n) ? n : null; };
   const cheapDrink = (d) => { const n = priceOf(d); return n != null && n <= 5 && isDrink(d); };
   const TW = /\btacos?\b|\bwings?\b/i;
@@ -673,7 +683,7 @@ ${filterBar({ when: 'any', hoods, items: weekend })}${listHTML('weekend/index.ht
       h1: 'Center City happy hours',
       seo: 'Center City Philadelphia Happy Hours',
       desc: (n) => `Happy hours in Center City Philadelphia: Rittenhouse, Midtown Village, Washington Square West, Old City and more. Times and deals at ${n} bars.`,
-      lede: 'Everything between the rivers, from Rittenhouse and Midtown Village to Washington Square West, Old City and Society Hill. The after-work map for anyone who works downtown.',
+      lede: 'Everything between the rivers, from Rittenhouse, Avenue of the Arts and Midtown Village to Washington Square West, Old City and Society Hill. The after-work map for anyone who works downtown.',
       items: pairs((v) => CENTER_CITY.has(v.hoodSlug)) },
     { slug: 'oysters', title: 'Oysters', eyebrow: 'Buck-a-shuck and more',
       h1: 'Oyster happy hours in Philly',
