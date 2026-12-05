@@ -372,7 +372,7 @@ ${p === '404.html' ? '' : `<link rel="canonical" href="${canonical(p)}">`}`}
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema)}</script>` : ''}`;
   const content = `<header class="masthead"><div class="wrap mast-in">
   <a class="brand" href="${href(p, '')}" aria-label="215 Happy Hour home">${LOGO}<span class="brand-text"><span class="wordmark">215 Happy Hour</span><span class="tagline">${esc(config.tagline)}</span></span></a>
-  <nav class="topnav" aria-label="Main"><a href="${href(p, '')}">Today</a><a href="${href(p, 'neighborhoods/')}">Neighborhoods</a><a href="${href(p, 'late-night/')}">Late night</a><a href="${href(p, 'weekend/')}">Weekend</a><a href="${href(p, 'for-bars/')}">For bars</a><a href="${href(p, 'about/')}">About</a></nav>
+  <nav class="topnav" aria-label="Main"><a href="${href(p, '')}">Today</a><a href="${href(p, 'neighborhoods/')}">Neighborhoods</a><a href="${href(p, 'guides/')}">Guides</a><a href="${href(p, 'late-night/')}">Late night</a><a href="${href(p, 'weekend/')}">Weekend</a><a href="${href(p, 'for-bars/')}">For bars</a><a href="${href(p, 'about/')}">About</a></nav>
 </div></header>
 <div class="wrap layout">
   <aside class="rail rail-left" aria-label="Select a day">
@@ -623,29 +623,99 @@ ${(() => {
     });
   });
 
-  // Late night & weekend
+  // Late night & weekend (also listed on /guides/)
   const late = pairs((v, b) => b.start >= LATE_NIGHT_START);
+  const lateBars = venuesOf(late).length;
   page('late-night/index.html', {
-    title: `Late-Night Happy Hours in Philadelphia | ${config.siteName}`,
-    description: `Philly happy hours that start at 9 pm or later. Pennsylvania happy hours must end by midnight, so here's where to go after dinner.`,
+    title: `Late-Night Happy Hours in Philadelphia${lateBars ? ` (${lateBars} Bars)` : ''} - After 9 pm | ${config.siteName}`,
+    description: `Philly happy hours that start at 9 pm or later, with times and deals${lateBars ? ` at ${lateBars} bars` : ''}. Pennsylvania happy hours must end by midnight.`,
     page: { type: 'list' },
     noindex: !late.length,
     lastmod: newest(venuesOf(late)),
-    body: `<section class="hero hero-sm"><p class="eyebrow">After 9 pm</p><h1>Late-night happy hours in Philly</h1>
-  <p class="lede">For the after-work-shift crowd. Pennsylvania law ends every happy hour by midnight, so these run roughly 9 pm to close of the deal.</p></section>
+    body: `<section class="hero hero-sm"><p class="eyebrow"><a href="${href('late-night/index.html', 'guides/')}">Guides</a> · After 9 pm</p><h1>Late-night happy hours in Philly</h1>
+  <p class="lede">Second happy hours for after dinner, after a show or after a restaurant shift. Every deal here starts at 9 pm or later, and Pennsylvania law ends every happy hour by midnight. ${lateBars ? `${lateBars} ${lateBars === 1 ? 'bar' : 'bars'} listed.` : ''}</p></section>
 ${filterBar({ when: 'any', hoods, items: late })}${listHTML('late-night/index.html', late)}`,
   });
   const weekend = pairs((v, b) => b.days.includes(5) || b.days.includes(6));
+  const wkBars = venuesOf(weekend).length;
   page('weekend/index.html', {
-    title: `Weekend Happy Hours in Philadelphia | ${config.siteName}`,
-    description: `Saturday and Sunday happy hours in Philly, from day-drinking patios to late-night deals.`,
+    title: `Weekend Happy Hours in Philadelphia (Sat & Sun)${wkBars ? ` - ${wkBars} Bars` : ''} | ${config.siteName}`,
+    description: `Saturday and Sunday happy hours in Philly, with times and deals${wkBars ? ` at ${wkBars} bars` : ''}. Afternoon specials and late-night deals.`,
     page: { type: 'list' },
     noindex: !weekend.length,
     lastmod: newest(venuesOf(weekend)),
-    body: `<section class="hero hero-sm"><p class="eyebrow">Saturday & Sunday</p><h1>Weekend happy hours in Philly</h1>
-  <p class="lede">Happy hour doesn't have to mean leaving work at 5. These deals run on Saturdays and Sundays.</p></section>
+    body: `<section class="hero hero-sm"><p class="eyebrow"><a href="${href('weekend/index.html', 'guides/')}">Guides</a> · Saturday & Sunday</p><h1>Weekend happy hours in Philly</h1>
+  <p class="lede">Most Philly happy hours stop on Friday. These keep going on Saturday, Sunday or both. Use the day filter to pick one, and check each bar's page for the exact times. ${wkBars ? `${wkBars} ${wkBars === 1 ? 'bar' : 'bars'} listed.` : ''}</p></section>
 ${filterBar({ when: 'any', hoods, items: weekend })}${listHTML('weekend/index.html', weekend)}`,
   });
+
+  // Guides: each fills itself from the data and is published only once it has GUIDE_MIN bars
+  const GUIDE_MIN = 5;
+  const CENTER_CITY = new Set(['Rittenhouse', 'Midtown Village / Wash Sq West', 'Midtown Village', 'Washington Square West', 'Center City', 'Old City / Society Hill', 'Old City', 'Society Hill', 'Logan Square', 'Chinatown'].map(slugify));
+  const priceOf = (d) => { const s = splitDeal(d); if (!s.price || /off|half|%|bogo/i.test(s.price)) return null; const n = parseFloat(s.price.replace(/[^0-9.]/g, '')); return isFinite(n) ? n : null; };
+  const cheapDrink = (d) => { const n = priceOf(d); return n != null && n <= 5 && isDrink(d); };
+  const TW = /\btacos?\b|\bwings?\b/i;
+  const twSpecials = venues.flatMap((v) => v.specials.filter((x) => TW.test(x.special)).map((x) => ({ v, x })));
+  const twPairs = pairs((v, b) => b.deals.some((d) => TW.test(d)));
+  const twBars = [...new Set([...twSpecials.map((o) => o.v), ...venuesOf(twPairs)])];
+  const guides = [
+    { slug: 'center-city', title: 'Center City', eyebrow: 'Center City',
+      h1: 'Center City happy hours',
+      seo: 'Center City Philadelphia Happy Hours',
+      desc: (n) => `Happy hours in Center City Philadelphia: Rittenhouse, Midtown Village, Washington Square West, Old City and more. Times and deals at ${n} bars.`,
+      lede: 'Everything between the rivers, from Rittenhouse and Midtown Village to Washington Square West, Old City and Society Hill. The after-work map for anyone who works downtown.',
+      items: pairs((v) => CENTER_CITY.has(v.hoodSlug)) },
+    { slug: 'oysters', title: 'Oysters', eyebrow: 'Buck-a-shuck and more',
+      h1: 'Oyster happy hours in Philly',
+      seo: 'Oyster Happy Hours in Philadelphia',
+      desc: (n) => `Where to get happy hour oysters in Philadelphia, with prices, days and times at ${n} bars.`,
+      lede: 'Discounted oysters at happy hour. Prices and counts change with the season and the catch, so check the bar\'s page for the latest.',
+      items: pairs((v, b) => b.tags.includes('oysters') || b.deals.some((d) => /oyster/i.test(d))) },
+    { slug: 'taco-and-wing-nights', title: 'Taco & wing nights', eyebrow: 'Tacos & wings',
+      h1: 'Taco and wing nights in Philly',
+      seo: 'Taco & Wing Night Specials in Philadelphia',
+      desc: (n) => `Taco Tuesdays, wing nights and happy hour tacos and wings at ${n} Philadelphia bars, by day of the week.`,
+      lede: 'Taco Tuesdays, wing nights and happy hours with tacos or wings on the menu. Day specials are listed by night first, then the happy hours.',
+      items: twPairs, bars: twBars,
+      extra: (from) => { const rows = DAY_FULL.map((d, i) => { const ss = twSpecials.filter((o) => o.x.days.includes(i)).sort((a, b) => a.v.name.localeCompare(b.v.name)); return ss.length ? `<li data-day="${i}"><span class="wk-day">${d}</span><span class="wk-special">${ss.map((o) => `<a href="${href(from, `bar/${o.v.slug}/`)}">${esc(o.v.name)}</a>: ${esc(o.x.special)}${o.x.start != null && o.x.end != null ? ` <span class="muted">(${rangeLabel(o.x.start, o.x.end)})</span>` : ''}`).join('<br>')}</span></li>` : ''; }).join(''); return rows ? `<h2 class="sec-h">By night</h2><ol class="week guide-week">${rows}</ol>${twPairs.length ? '<h2 class="sec-h">Happy hours with tacos or wings</h2>' : ''}` : ''; } },
+    { slug: 'cheap-drinks', title: 'Cheap drinks', eyebrow: '$5 and under',
+      h1: 'Cheap drinks: $5 and under',
+      seo: 'Cheap Happy Hour Drinks in Philadelphia ($5 & Under)',
+      desc: (n) => `Philly happy hours with beer, wine or cocktails for $5 or less. Times and prices at ${n} bars.`,
+      lede: 'Happy hours with at least one drink at $5 or less, whether that\'s a draft, a glass of wine, a well drink or a cocktail. Prices come from each bar\'s own menu.',
+      items: pairs((v, b) => b.deals.some(cheapDrink)) },
+  ];
+  for (const g of guides) {
+    g.p = `guides/${g.slug}/index.html`;
+    g.count = (g.bars || venuesOf(g.items)).length;
+    g.live = g.count >= GUIDE_MIN;
+    if (!g.live) continue;   // no page until it has enough bars
+    page(g.p, {
+      title: `${g.seo} - ${g.count} Bars, Updated ${monthYear} | ${config.siteName}`,
+      description: g.desc(g.count),
+      page: { type: 'list' },
+      lastmod: newest(g.bars || venuesOf(g.items)),
+      schema: { '@context': 'https://schema.org', '@type': 'ItemList', name: g.seo, itemListElement: (g.bars || venuesOf(g.items)).map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: canonical(`bar/${v.slug}/`), name: v.name })) },
+      body: `<section class="hero hero-sm"><p class="eyebrow"><a href="${href(g.p, 'guides/')}">Guides</a> · ${esc(g.eyebrow)}</p><h1>${esc(g.h1)}</h1>
+  <p class="lede">${esc(g.lede)} ${g.count} bars listed.</p></section>
+${g.extra ? g.extra(g.p) : ''}${g.items.length ? filterBar({ when: 'any', hoods, items: g.items }) + listHTML(g.p, g.items) : ''}`,
+    });
+  }
+  const guideCards = [
+    ...guides.filter((g) => g.live).map((g) => ({ url: `guides/${g.slug}/`, name: g.title, note: `${g.count} bars` })),
+    ...(late.length ? [{ url: 'late-night/', name: 'Late night', note: `${lateBars} bars, after 9 pm` }] : []),
+    ...(weekend.length ? [{ url: 'weekend/', name: 'Weekend', note: `${wkBars} bars, Sat & Sun` }] : []),
+  ];
+  page('guides/index.html', {
+    title: `Philadelphia Happy Hour Guides | ${config.siteName}`,
+    description: `Philly happy hour guides: ${guideCards.map((c) => c.name.toLowerCase()).join(', ')}. Built from our listings and updated every week.`,
+    page: { type: 'hoods' },
+    lastmod: newest(venues),
+    body: `<section class="hero hero-sm"><p class="eyebrow">Guides</p><h1>Happy hour guides</h1>
+  <p class="lede">Shortlists built from every happy hour we list. They update as bars change their deals, and a guide only appears once it has at least ${GUIDE_MIN} bars.</p></section>
+<ul class="hood-grid">${guideCards.map((c) => `<li><a href="${href('guides/index.html', c.url)}"><strong>${esc(c.name)}</strong><span>${esc(c.note)}</span></a></li>`).join('')}</ul>`,
+  });
+  console.log('Guides: ' + guides.map((g) => `${g.slug} ${g.count}${g.live ? '' : ' (not published)'}`).join(', '));
 
   // Neighborhoods
   page('neighborhoods/index.html', {

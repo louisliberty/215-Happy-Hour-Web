@@ -128,3 +128,7 @@ Goat's Beard, it pairs a dressy-casual neighborhood feel with separate indoor an
 ## House style
 
 Use plain hyphens (-) everywhere on the site: times (3-6 pm), day ranges (Mon-Fri), titles. Never en dashes (–) or em dashes (—). The build also converts any that slip in through the sheet or website data.
+
+## Guides
+
+/guides/ pages are built from the listings on every deploy (build.js, "Guides"): Center City (Rittenhouse, Midtown Village, Wash Sq West, Old City, Society Hill, Logan Square, Chinatown), oysters, taco and wing nights (day specials and happy hour deals that mention tacos or wings), and cheap drinks (a drink at $5 or less). A guide is published only once it has at least 5 bars; until then it has no page and no link. /late-night/ and /weekend/ are listed on /guides/ too. To add a guide, add an entry to the `guides` array with a filter.

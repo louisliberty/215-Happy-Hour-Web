@@ -407,3 +407,7 @@ select, input[type="search"], input[type="email"] {
 .hh-link { grid-template-columns: 11.2rem minmax(0, 1fr) 20px; }
 .hh-status { white-space: nowrap; }
 @media (max-width: 520px) { .hh-link { grid-template-columns: 1fr; } }
+/* guide pages: day specials by night */
+.guide-week li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); justify-content: stretch; align-items: baseline; }
+.guide-week .wk-special { min-width: 0; }
+@media (max-width: 520px) { .guide-week li { grid-template-columns: 1fr; gap: 2px; } }
