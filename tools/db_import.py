@@ -56,6 +56,37 @@ def mins(t):
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
+# Places that can't run a happy hour stay out of the call queue (establishments.exclude_from_calls).
+# Google Places types win when the source has them; otherwise the name decides.
+BAR_TYPES = {'bar', 'restaurant', 'night_club', 'pub', 'brewery', 'brewpub', 'wine_bar', 'cocktail_bar', 'sports_bar',
+             'beer_garden', 'winery', 'distillery', 'lounge', 'bar_and_grill', 'gastropub', 'meal_takeaway', 'cafe'}
+NOT_BAR_TYPES = {'grocery_or_supermarket', 'supermarket', 'grocery_store', 'liquor_store', 'convenience_store', 'gas_station',
+                 'caterer', 'catering_service', 'event_venue', 'banquet_hall', 'wedding_venue', 'food_store', 'market',
+                 'butcher_shop', 'drugstore', 'pharmacy', 'department_store', 'warehouse_store', 'wholesaler', 'beer_store',
+                 'wine_store', 'bottle_shop'}
+BAR_WORDS = re.compile(r'(?i)\b(bar|pub|tavern|taproom|tap room|taphouse|tap house|saloon|lounge|grill|grille|cafe|café|restaurant|kitchen|'
+                       r'bistro|brasserie|cantina|trattoria|ristorante|osteria|beer garden|biergarten|brewing|brewery|inn)\b')
+NOT_BAR_NAME = re.compile(r'(?i)\b(markets?|marketplace|mkt|supermarket|super market|grocery|groceries|deli|delicatessen|mini ?mart|food mart|'
+                          r'foodery|acme|shoprite|giant company|whole foods|h mart|pjp|royal farms|wawa|sheetz|7-?eleven|trader joe|aldi|'
+                          r'caterers?|catering|banquet|ballroom|event (hall|center|venue)s?|condominiums?|bottle shop|beverages?|'
+                          r'six ?pack|food company|pharmacy|convenience)\b|\bbeer$')
+
+
+def non_bar_reason(r):
+    types = set()
+    for col in ('types', 'google_types', 'place_types', 'primary_type', 'category', 'categories'):
+        types |= {t.strip().lower().replace(' ', '_') for t in re.split(r'[,|;]', r.get(col) or '') if t.strip()}
+    if types & BAR_TYPES:
+        return None
+    hit = types & NOT_BAR_TYPES
+    if hit:
+        return 'Automatic (import): place type ' + ', '.join(sorted(hit))
+    name = r.get('name') or ''
+    if NOT_BAR_NAME.search(name) and not BAR_WORDS.search(name):
+        return 'Automatic (import): name looks like a store, caterer or venue, not a bar'
+    return None
+
+
 def status_for(r):
     t, st, hh = (r.get('type') or '').lower(), (r.get('status') or '').lower(), (r.get('happy_hour') or '').lower()
     if 'closed' in st:
@@ -99,7 +130,8 @@ def add_est(r, status=None):
     est.append([r.get('license_no'), r['name'], r.get('legal_name'), r.get('address'), k, r.get('zip'), r.get('neighborhood'),
                 float(c['lat']) if c.get('lat') else None, float(c['lng']) if c.get('lng') else None,
                 r.get('phone'), r.get('website') or r.get('suggested website'), r.get('instagram'), r.get('type'),
-                r.get('license_type'), status or status_for(r), n.get('about'), note])
+                r.get('license_type'), status or status_for(r), n.get('about'), note,
+                None if status == 'listed' else non_bar_reason(r)])
     keys.add(k)
 
 
@@ -140,7 +172,7 @@ E_COLS = ['license_no', 'name', 'legal_name', 'address', 'addr_key', 'zip', 'nei
           'instagram', 'type', 'license_type', 'status', 'about', 'notes']
 KEEP = [c for c in E_COLS if c not in ('license_no', 'status')]   # blank sheet cell keeps the current value
 sql = ['begin;',
-       'create temp table s_est (' + ', '.join(f'{c} {"double precision" if c in ("lat", "lng") else "text"}' for c in E_COLS) + ') on commit drop;',
+       'create temp table s_est (' + ', '.join(f'{c} {"double precision" if c in ("lat", "lng") else "text"}' for c in E_COLS + ['exclude_reason']) + ') on commit drop;',
        'create temp table s_hh (k text, name text, days text[], start_time time, end_time time, deals text[], tags text[], '
        'source text, source_url text, verified_on date) on commit drop;']
 for i in range(0, len(est), 500):
@@ -182,7 +214,13 @@ select m.eid, s.days, s.start_time, s.end_time, s.special, 'website', s.source_u
                          and x.source in ('call', 'owner', 'manual')) then 'retired' else 'live' end
 from s_ds s cross join lateral (select e.id as eid from establishments e where e.addr_key = s.k
   order by (e.name = s.name) desc, (e.license_no is null), e.created_at limit 1) m;"""]
-sql += (website_only if WEBSITE_ONLY else full) + fill + specials + [
+# new non-bars stay out of the call queue; never undoes a decision made in Supabase
+# (to keep one in the queue: exclude_from_calls = false and call_eligible = true)
+exclude = ["""update establishments e set exclude_from_calls = true, exclude_reason = s.exclude_reason
+from s_est s where s.exclude_reason is not null and not e.exclude_from_calls and e.exclude_reason is null
+  and e.call_eligible is distinct from true and e.status <> 'listed'
+  and ((s.license_no is not null and e.license_no = s.license_no) or (s.license_no is null and e.license_no is null and e.addr_key = s.addr_key));"""]
+sql += (website_only if WEBSITE_ONLY else full) + exclude + fill + specials + [
     """with m as (
   select s.*, (select e.id from establishments e where e.addr_key = s.k
                order by (e.name = s.name) desc, (e.license_no is null), e.created_at limit 1) as eid

@@ -38,6 +38,17 @@ number. Grocery chains, markets, delis, bottle shops, convenience stores and gas
 licenses count only when the name looks like a bar or restaurant. Override one place in Supabase with
 `update establishments set call_eligible = false where name = '...';` (true = always call, empty = automatic).
 
+**Not callable for happy hour: `exclude_from_calls`.** Places that can't run a happy hour (supermarkets, bottle and beer
+shops, caterers, event halls, offices, condo buildings) have `establishments.exclude_from_calls = true` and a note in
+`exclude_reason`. They never appear in `next_calls` or `all_call_targets`, whatever `call_eligible` says, and
+`queue_position`, `skip` and `total` all count only the places left. Nothing is deleted. To exclude one:
+`update establishments set exclude_from_calls = true, exclude_reason = 'Bottle shop' where id = '...';`
+To undo: `update establishments set exclude_from_calls = false, call_eligible = true where id = '...';`
+(`call_eligible = true` stops a later import from excluding it again.) New places imported from the license list or a
+source with Google Places types are excluded automatically when they're a supermarket, grocery, liquor or convenience
+store, caterer or event venue and have no bar or restaurant type, or when the name looks like a store or caterer and
+not a bar. Grok: if a number on the list turns out not to be a bar or restaurant, say so in `notes`.
+
 Nothing calls on its own: the agent only gets bars when someone asks it for the next batch. A bar rests for 180 days
 only after a complete call: it confirmed what we list, gave days, times and deals that went live, or clearly said it
 has no happy hour. Anything less (voicemail, no answer, unclear, low confidence, missing deals, rejected in review)
