@@ -571,10 +571,18 @@ async function main() {
   // lastmod = newest "verified" date among the bars a page shows (blank if none), so Google sees real changes only
   const newest = (list) => list.map((v) => v.verified).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop() || '';
   const page = (p, opts) => {
+    if (opts.fresh && opts.lastmod) {
+      const d = new Date(opts.lastmod + 'T12:00:00Z');
+      const month = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const day = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+      opts = { ...opts, description: `Updated ${month}. ${opts.description}`, body: opts.body.replace('</h1>', `</h1>\n  <p class="updated">Updated <time datetime="${opts.lastmod}">${day}</time></p>`) };
+    }
     write(p, shell(p, { ...ctx, ...opts }));
     if (!opts.noindex) urls.push({ p, lastmod: opts.lastmod || '' });
   };
   const venuesOf = (items) => [...new Set(items.map(([v]) => v))];
+  // bar counts go in a title only when they're big enough to help (10+)
+  const titleCount = (n, word = 'Bars') => (n >= 10 ? ` - ${n} ${word}` : '');
 
   // Home
   page('index.html', {
@@ -627,7 +635,8 @@ ${(() => {
   const late = pairs((v, b) => b.start >= LATE_NIGHT_START);
   const lateBars = venuesOf(late).length;
   page('late-night/index.html', {
-    title: `Late-Night Happy Hours in Philadelphia${lateBars ? ` (${lateBars} Bars)` : ''} - After 9 pm | ${config.siteName}`,
+    title: `Late-Night Happy Hours in Philadelphia${lateBars >= 10 ? ` (${lateBars} Bars)` : ''} - After 9 pm | ${config.siteName}`,
+    fresh: true,
     description: `Philly happy hours that start at 9 pm or later, with times and deals${lateBars ? ` at ${lateBars} bars` : ''}. Pennsylvania happy hours must end by midnight.`,
     page: { type: 'list' },
     noindex: !late.length,
@@ -639,7 +648,8 @@ ${filterBar({ when: 'any', hoods, items: late })}${listHTML('late-night/index.ht
   const weekend = pairs((v, b) => b.days.includes(5) || b.days.includes(6));
   const wkBars = venuesOf(weekend).length;
   page('weekend/index.html', {
-    title: `Weekend Happy Hours in Philadelphia (Sat & Sun)${wkBars ? ` - ${wkBars} Bars` : ''} | ${config.siteName}`,
+    title: `Weekend Happy Hours in Philadelphia (Sat & Sun)${titleCount(wkBars)} | ${config.siteName}`,
+    fresh: true,
     description: `Saturday and Sunday happy hours in Philly, with times and deals${wkBars ? ` at ${wkBars} bars` : ''}. Afternoon specials and late-night deals.`,
     page: { type: 'list' },
     noindex: !weekend.length,
@@ -691,7 +701,8 @@ ${filterBar({ when: 'any', hoods, items: weekend })}${listHTML('weekend/index.ht
     g.live = g.count >= GUIDE_MIN;
     if (!g.live) continue;   // no page until it has enough bars
     page(g.p, {
-      title: `${g.seo} - ${g.count} Bars, Updated ${monthYear} | ${config.siteName}`,
+      title: `${g.seo}${titleCount(g.count)} | ${config.siteName}`,
+      fresh: true,
       description: g.desc(g.count),
       page: { type: 'list' },
       lastmod: newest(g.bars || venuesOf(g.items)),
@@ -732,8 +743,9 @@ ${hoodGrid('neighborhoods/index.html')}`,
     const items = pairs((v) => v.hoodSlug === h.slug);
     const others = h.venues.filter((v) => !v.blocks.length);
     page(p, {
-      title: `${h.name} Happy Hours & Bars - ${h.count} ${h.count === 1 ? 'Spot' : 'Spots'}, Updated ${monthYear} | ${config.siteName}`,
-      description: `Happy hour times and specials at ${h.name} bars and restaurants in Philadelphia${h.hhCount ? `, with deals at ${h.hhCount}` : ''}. ${h.count} bars listed.`,
+      title: `${h.name} Happy Hours & Bars${titleCount(h.count, 'Spots')} | ${config.siteName}`,
+      fresh: true,
+      description: `Happy hour times, drink and food specials at ${h.count} ${h.count === 1 ? 'bar' : 'bars and restaurants'} in ${h.name}, Philadelphia.`,
       page: { type: 'hood', hood: h.slug },
       lastmod: newest(h.venues),
       schema: { '@context': 'https://schema.org', '@type': 'ItemList', name: `${h.name} happy hours`, itemListElement: h.venues.map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: canonical(`bar/${v.slug}/`), name: v.name })) },

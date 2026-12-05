@@ -411,3 +411,4 @@ select, input[type="search"], input[type="email"] {
 .guide-week li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); justify-content: stretch; align-items: baseline; }
 .guide-week .wk-special { min-width: 0; }
 @media (max-width: 520px) { .guide-week li { grid-template-columns: 1fr; gap: 2px; } }
+.updated { margin: -4px 0 6px; font-size: .85rem; color: var(--muted); }
