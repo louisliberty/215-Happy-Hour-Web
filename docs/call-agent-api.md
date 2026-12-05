@@ -14,10 +14,23 @@ To replace it: `update private.settings set value = encode(gen_random_bytes(24),
 ## 1. Who to call next: `next_calls`
 
 ```json
-{ "token": "...", "how_many": 10 }
+{ "token": "...", "how_many": 10, "skip": 0 }
 ```
 Returns a list: `establishment_id`, `bar_name`, `address`, `neighborhood`, `phone`, `call_type` (`new` or `verify`),
-`listed_info` (what the site lists now, for verify calls), `ask_for` (who to ask for, e.g. the bar inside a hotel).
+`listed_info` (what the site lists now, for verify calls), `ask_for` (who to ask for, e.g. the bar inside a hotel),
+`queue_position` (1 = first in line).
+`how_many` is 1-100. To page past 100, add `skip`: `{"how_many": 100, "skip": 100}` gives positions 101-200, and so on.
+`skip` is optional (default 0).
+
+**The whole list at once (read-only): `all_call_targets`**
+
+```json
+{ "token": "..." }
+```
+Returns every bar that is due a call right now, in queue order, with the same fields as `next_calls` plus `total`
+(how many are due). Neither function records anything or reserves a bar: a bar leaves the list only when
+`record_call` reports a call for it. So the order can shift between requests as calls come in; page through quickly,
+or use `all_call_targets` for a snapshot.
 Some names come from liquor licenses and may be company names: use the name staff know, and report it as `public_name`. Never-called bars come first.
 
 Who's in the queue: bars, restaurants, hotel bars, breweries, distilleries and winery tasting rooms with a phone
