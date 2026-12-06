@@ -1,0 +1,5 @@
+# Only the booking form handler is reachable; settings and anything else here are not.
+Options -Indexes
+<FilesMatch "^(?!group-booking\.php$).*">
+  Require all denied
+</FilesMatch>

@@ -357,6 +357,9 @@ function filterBar({ when = 'any', showWhen = true, showHood = true, hoods = [],
 <p class="results" id="results" aria-live="polite"></p>`;
 }
 
+// small card that points to /group-bookings/ (home and neighborhood pages)
+const groupCTA = (from) => `<a class="gb-cta" href="${href(from, 'group-bookings/')}"><strong>Planning a team happy hour?</strong> <span>Get free bar matches <span aria-hidden="true">&rarr;</span></span></a>`;
+
 function shell(p, { title, description, body, schema, page = {}, venues, hoods, hoodLinks, noindex = false }) {
   const featured = venues.filter((v) => v.featured);
   const css = href(p, '').replace(/index\.html$/, '') + 'styles.css?v=' + ASSET_V;
@@ -376,7 +379,7 @@ ${p === '404.html' ? '' : `<link rel="canonical" href="${canonical(p)}">`}`}
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema)}</script>` : ''}`;
   const content = `<header class="masthead"><div class="wrap mast-in">
   <a class="brand" href="${href(p, '')}" aria-label="215 Happy Hour home">${LOGO}<span class="brand-text"><span class="wordmark">215 Happy Hour</span><span class="tagline">${esc(config.tagline)}</span></span></a>
-  <nav class="topnav" aria-label="Main"><a href="${href(p, '')}">Today</a><a href="${href(p, 'neighborhoods/')}">Neighborhoods</a><a href="${href(p, 'guides/')}">Guides</a><a href="${href(p, 'late-night/')}">Late night</a><a href="${href(p, 'weekend/')}">Weekend</a><a href="${href(p, 'for-bars/')}">For bars</a><a href="${href(p, 'about/')}">About</a></nav>
+  <nav class="topnav" aria-label="Main"><a href="${href(p, '')}">Today</a><a href="${href(p, 'neighborhoods/')}">Neighborhoods</a><a href="${href(p, 'guides/')}">Guides</a><a href="${href(p, 'late-night/')}">Late night</a><a href="${href(p, 'weekend/')}">Weekend</a><a href="${href(p, 'group-bookings/')}">Group Bookings</a><a href="${href(p, 'for-bars/')}">For bars</a><a href="${href(p, 'about/')}">About</a></nav>
 </div></header>
 <div class="wrap layout">
   <aside class="rail rail-left" aria-label="Select a day">
@@ -402,7 +405,7 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema)}</script
 <footer class="foot"><div class="wrap">
   <p>215 Happy Hour is the go to source for <a href="${href(p, '')}">Philadelphia happy hours</a>.</p>
   <p class="foot-days">${DAY_FULL.map((d) => `<a href="${href(p, d.toLowerCase() + '/')}">${d} happy hour</a>`).join('<span aria-hidden="true"> | </span>')}</p>
-  <p class="foot-small">Listings change. Confirm with the bar before you go. Please drink responsibly. · <a href="${href(p, 'for-bars/')}">Add or fix a listing</a></p>
+  <p class="foot-small">Listings change. Confirm with the bar before you go. Please drink responsibly. · <a href="${href(p, 'group-bookings/')}">Group Bookings</a> · <a href="${href(p, 'for-bars/')}">Add or fix a listing</a></p>
   <p class="foot-small">© ${config.since}-${BUILD_DATE.getFullYear()}, 215HappyHour.com. All rights reserved.</p>
 </div></footer>
 <script id="hh-config" type="application/json">${JSON.stringify({ tz: config.timezone, page })}</script>
@@ -607,6 +610,7 @@ async function main() {
   <h1><span class="hero-count" id="live-count">${hhVenues.length}</span> <span id="live-label">bars with happy hours in Philly</span></h1>
   <p class="lede">Every happy hour in the 215, sorted by what's pouring now. Pick a day, a neighborhood, or just follow the clock.</p>
 </section>
+${groupCTA('index.html')}
 ${filterBar({ when: 'today', hoods, items: pairs() })}
 ${listHTML('index.html', pairs())}
 <h2 class="sec-h">Browse ${venues.length.toLocaleString()} Philly bars by neighborhood</h2>
@@ -760,6 +764,7 @@ ${hoodGrid('neighborhoods/index.html')}`,
       lastmod: newest(h.venues),
       schema: { '@context': 'https://schema.org', '@type': 'ItemList', name: `${h.name} happy hours`, itemListElement: h.venues.map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: canonical(`bar/${v.slug}/`), name: v.name })) },
       body: `<section class="hero hero-sm"><p class="eyebrow"><a href="${href(p, 'neighborhoods/')}">Neighborhoods</a> · ${esc(h.name)}</p><h1>${esc(h.name)} happy hours</h1></section>
+${groupCTA(p)}
 ${items.length ? filterBar({ when: 'any', showHood: false, hoods }) + listHTML(p, items, { hideHood: true }) : `<p class="lede">No happy hours listed in ${esc(h.name)} yet. Know one? Email <span class="sel">${esc(config.contactEmail)}</span>.</p>`}
 ${others.length ? `<h2 class="sec-h">${items.length ? 'More bars' : 'Bars'} in ${esc(h.name)}</h2><p class="muted small">Happy hour times for these are coming soon.</p>${dirList(p, others)}` : ''}`,
     });
@@ -883,6 +888,73 @@ ${!hasHH && sameHood.length ? `<h2 class="sec-h">Other bars in ${esc(v.hood)}</h
 <p class="muted small">Every paid placement is labeled as sponsored. Ask about multi-location packages.</p>`,
   });
 
+  // Group bookings: the form posts to api/group-booking.php (src/api), which saves to Supabase and emails
+  {
+    const p = 'group-bookings/index.html';
+    const AREAS = ['Center City', 'Old City', 'Fishtown', 'Northern Liberties', 'University City', 'South Philly', 'Manayunk', 'Other'];
+    const EVENTS = ['Team outing', 'Farewell/celebration', 'Client event', 'Holiday party', 'Other'];
+    const BUDGETS = [['Under $25', 'Under $25'], ['$25-40', '$25-40'], ['$40-60', '$40-60'], ['$60+', '$60+'], ['Not sure', 'Not sure']];
+    const NEEDS = ['Reserved/private area', 'Food package', 'Outdoor space', 'A/V or screen', 'Accessible venue', 'Non-alcoholic options'];
+    const FAQ = [
+      ['Is this free?', 'Yes. Matching your group with bars is free for you.'],
+      ['How far ahead should I book?', 'At least 7 days ahead is best, especially for larger groups and Thursday or Friday nights. The form takes dates from 3 days out.'],
+      ['What areas do you cover?', `${andList(AREAS.slice(0, -1))}. Somewhere else in Philly? Choose Other and tell us where.`],
+    ];
+    const turnstileKey = process.env.TURNSTILE_SITE_KEY || '';
+    const req = '<span class="gb-req" aria-hidden="true">*</span>';
+    const err = (n) => `<p class="gb-err" id="${n}-err" hidden></p>`;
+    const field = (n, label, input, hint = '') => `<div class="gb-field" data-field="${n}"><label for="gb-${n}">${label}</label>${input}${hint}${err(n)}</div>`;
+    const sel = (n, opts, required = true) => `<select id="gb-${n}" name="${n}"${required ? ' required' : ''} aria-describedby="${n}-err"><option value="">Choose one</option>${opts.map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}">${esc(l)}</option>`; }).join('')}</select>`;
+    const boxes = (n, opts, legend, required) => `<fieldset class="gb-field gb-boxes" data-field="${n}" aria-describedby="${n}-err"><legend>${legend}${required ? ' ' + req : ''}</legend><div class="gb-opts">${opts.map((o, i) => `<label class="gb-opt"><input type="checkbox" name="${n}" value="${esc(o)}"${i === 0 && required ? ` id="gb-${n}"` : ''}><span>${esc(o)}</span></label>`).join('')}</div>${err(n)}</fieldset>`;
+    page(p, {
+      title: `Group Happy Hour Booking in Philadelphia | ${config.siteName}`,
+      description: 'Planning a team happy hour in Philly? Tell us your group size, budget and neighborhood and we\'ll send 2-3 bars with a reserved area and food options. Free for you.',
+      page: { type: 'bookings' },
+      lastmod: BUILD_DATE.toISOString().slice(0, 10),
+      schema: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      body: `<section class="hero hero-sm"><p class="eyebrow">Group bookings</p><h1>Planning a team happy hour in Philly? We'll find the spot.</h1>
+  <p class="lede">Tell us your group size, budget and neighborhood. We'll send 2-3 bars that fit, with a reserved area and food options, usually within one business day. Free for you.</p></section>
+<h2 class="sec-h">How it works</h2>
+<ol class="gb-steps">
+  <li><strong>Tell us about your group</strong><span>Date, headcount, budget and where you'd like to be.</span></li>
+  <li><strong>We match you with bars</strong><span>2-3 spots with room for your group and food options.</span></li>
+  <li><strong>You pick, we lock it in</strong><span>We set up the reservation with the bar you choose.</span></li>
+</ol>
+<section id="booking" class="gb-card" aria-labelledby="gb-h">
+<h2 class="sec-h" id="gb-h">Tell us about your group</h2>
+<div class="gb-done" id="gb-done" tabindex="-1" role="status" hidden><h3>Thanks, we've got it.</h3><p>We'll email you 2-3 bar matches, usually within one business day. A confirmation is on its way to your inbox<span id="gb-ref"></span>.</p></div>
+<div class="gb-alert" id="gb-alert" role="alert" hidden></div>
+<form id="gb-form" class="gb-form" action="/api/group-booking.php" method="post" novalidate>
+  <p class="muted small">Fields marked ${req.replace(' aria-hidden="true"', '')} are required.</p>
+  <div class="gb-grid">
+    ${field('name', `Name ${req}`, '<input id="gb-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="name-err">')}
+    ${field('company', `Company ${req}`, '<input id="gb-company" name="company" type="text" autocomplete="organization" required maxlength="160" aria-describedby="company-err">')}
+    ${field('email', `Work email ${req}`, '<input id="gb-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="email-err">')}
+    ${field('phone', 'Phone <span class="muted">(optional)</span>', '<input id="gb-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" aria-describedby="phone-err">')}
+    ${field('event_type', `Event type ${req}`, sel('event_type', EVENTS))}
+    ${field('group_size', `Group size ${req}`, '<input id="gb-group_size" name="group_size" type="number" inputmode="numeric" min="8" max="200" step="1" required aria-describedby="group_size-hint group_size-err">', '<p class="gb-hint" id="group_size-hint">8 to 200 people</p>')}
+    ${field('preferred_date', `Preferred date ${req}`, '<input id="gb-preferred_date" name="preferred_date" type="date" required aria-describedby="preferred_date-hint preferred_date-err">', '<p class="gb-hint" id="preferred_date-hint">At least 3 days from today</p>')}
+    ${field('backup_date', 'Backup date <span class="muted">(optional)</span>', '<input id="gb-backup_date" name="backup_date" type="date" aria-describedby="backup_date-err">')}
+    ${field('start_time', `Start time ${req}`, '<input id="gb-start_time" name="start_time" type="time" step="900" required aria-describedby="start_time-err">')}
+    ${field('budget', `Budget per person ${req}`, sel('budget', BUDGETS), '<p class="gb-hint" id="budget-hint">Budgets cover food, room and reservation. Drink pricing is set by each bar.</p>')}
+  </div>
+  ${boxes('neighborhoods', AREAS, 'Neighborhood(s)', true)}
+  ${boxes('needs', NEEDS, 'What do you need?', false)}
+  ${field('details', 'Anything else?', '<textarea id="gb-details" name="details" rows="4" maxlength="3000" placeholder="Occasion, dietary needs, a bar you love, timing..." aria-describedby="details-err"></textarea>')}
+  <div class="gb-field gb-consent" data-field="consent"><label class="gb-opt"><input id="gb-consent" type="checkbox" name="consent" value="yes" required aria-describedby="consent-err"><span>OK to contact me about this event. ${req}</span></label>${err('consent')}</div>
+  <div class="gb-hp" aria-hidden="true"><label for="gb-website">Website</label><input id="gb-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+  <input type="hidden" name="source_url" id="gb-source_url"><input type="hidden" name="utm_source" id="gb-utm_source"><input type="hidden" name="utm_medium" id="gb-utm_medium"><input type="hidden" name="utm_campaign" id="gb-utm_campaign">
+  ${turnstileKey ? `<div class="cf-turnstile" data-sitekey="${esc(turnstileKey)}" data-theme="auto"></div>` : ''}
+  <button class="gb-submit" type="submit">Get my bar matches</button>
+  <p class="muted small">We'll only use your details to plan this event.</p>
+</form>
+</section>
+<h2 class="sec-h">Questions</h2>
+<div class="gb-faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+${turnstileKey ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}`,
+    });
+  }
+
   // 404 (served at any path, so use root-absolute assets on the live site)
   if (!PREVIEW) {
     let nf = shell('404.html', { ...ctx, title: `Page Not Found | ${config.siteName}`, description: 'Page Not Found', page: { type: '404' }, noindex: true,
@@ -897,13 +969,15 @@ ${!hasHH && sameHood.length ? `<h2 class="sec-h">Other bars in ${esc(v.hood)}</h
   fs.writeFileSync(path.join(OUT, 'favicon.svg'), LOGO.replace('class="mug" ', 'xmlns="http://www.w3.org/2000/svg" ').replace(/var\(--olive\)/g, '#4f6b34').replace(/var\(--cream\)/g, '#f3efcf'));
   if (!PREVIEW) {
     for (const f of fs.readdirSync(path.join(ROOT, 'static'))) fs.copyFileSync(path.join(ROOT, 'static', f), path.join(OUT, f));
+    fs.mkdirSync(path.join(OUT, 'api'), { recursive: true });
+    for (const f of fs.readdirSync(path.join(ROOT, 'src', 'api'))) fs.copyFileSync(path.join(ROOT, 'src', 'api', f), path.join(OUT, 'api', f));
     fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${canonical(u.p)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
     console.log(`Sitemap: ${urls.length} pages`);
     fs.mkdirSync(path.join(OUT, 'exports'), { recursive: true });
     const fx = weekExport(venues, BLOCKED_ADDR, specialRows);
     fs.writeFileSync(path.join(OUT, 'exports', 'philly-happy-hours.csv'), fx.csv.replace(/[\u2013\u2014]/g, '-'));
     console.log(`Citywide export: ${fx.count} rows for the week of ${fx.week}`);
-    fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /exports/\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
+    fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /exports/\nDisallow: /api/\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
   }
   console.log(`Built ${fs.readdirSync(OUT, { recursive: true }).filter((f) => f.endsWith('.html')).length} pages for ${venues.length} venues in ${hoods.length} neighborhoods -> ${path.relative(ROOT, OUT)}/`);
 }

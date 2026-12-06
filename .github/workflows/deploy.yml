@@ -66,7 +66,36 @@ jobs:
       - name: Build site from the Google Sheet
         env:
           SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL }}
+          TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
         run: node build.js
+
+      # Settings for the group bookings form handler (dist/api/group-booking.php). Written on every deploy,
+      # never committed; Apache refuses direct requests for it (src/api/.htaccess).
+      - name: Write group bookings settings
+        if: hashFiles('dist/api/group-booking.php') != ''
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BOOKING_NOTIFY_EMAIL: ${{ secrets.BOOKING_NOTIFY_EMAIL }}
+          BOOKING_FROM_EMAIL: ${{ secrets.BOOKING_FROM_EMAIL }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          BOOKING_IP_SALT: ${{ secrets.BOOKING_IP_SALT }}
+        run: |
+          php -r '
+            $c = [
+              "supabase_url" => getenv("SUPABASE_URL") ?: "https://drgmcdgejkqihmjlbcdq.supabase.co",
+              "supabase_anon_key" => getenv("SUPABASE_ANON_KEY") ?: "",
+              "resend_api_key" => getenv("RESEND_API_KEY") ?: "",
+              "notify_email" => getenv("BOOKING_NOTIFY_EMAIL") ?: "215hhphilly@gmail.com",
+              "from_email" => getenv("BOOKING_FROM_EMAIL") ?: "",
+              "turnstile_secret" => getenv("TURNSTILE_SECRET_KEY") ?: "",
+              "ip_salt" => getenv("BOOKING_IP_SALT") ?: "",
+              "site_url" => "https://215happyhour.com",
+            ];
+            file_put_contents("dist/api/config.php", "<?php\nreturn " . var_export($c, true) . ";\n");
+            foreach (["supabase_anon_key", "resend_api_key", "turnstile_secret", "ip_salt"] as $k) echo $k, ": ", $c[$k] === "" ? "not set" : "set", "\n";
+          '
 
       - name: Upload to HostGator over FTP
         if: hashFiles('dist/index.html') != ''

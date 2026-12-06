@@ -239,4 +239,94 @@
 
   tick();
   setInterval(tick, 60000);
+
+  // Group bookings form (/group-bookings/): inline errors, then send without leaving the page
+  var gb = document.getElementById('gb-form');
+  if (gb) {
+    var gbAlert = document.getElementById('gb-alert');
+    var gbDone = document.getElementById('gb-done');
+    var ymd = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    var phl = new Date(new Date().toLocaleString('en-US', { timeZone: cfg.tz }));
+    var minDate = new Date(phl); minDate.setDate(minDate.getDate() + 3);
+    gb.elements.preferred_date.min = ymd(minDate);
+    gb.elements.backup_date.min = ymd(phl);
+    var qs = new URLSearchParams(location.search);
+    gb.elements.source_url.value = location.href.slice(0, 1000);
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { gb.elements[k].value = (qs.get(k) || '').slice(0, 200); });
+    if (qs.get('sent')) { gb.hidden = true; gbDone.hidden = false; }
+    else if (qs.get('error')) { gbAlert.textContent = qs.get('error'); gbAlert.hidden = false; }
+
+    var showErr = function (name, msg) {
+      var wrap = gb.querySelector('[data-field="' + name + '"]');
+      var p = document.getElementById(name + '-err');
+      if (!wrap || !p) return;
+      wrap.classList.toggle('has-err', !!msg);
+      p.textContent = msg || ''; p.hidden = !msg;
+      wrap.querySelectorAll('input, select, textarea').forEach(function (el) { if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); });
+    };
+    var checked = function (name) { return Array.prototype.filter.call(gb.querySelectorAll('input[name="' + name + '"]'), function (x) { return x.checked; }).map(function (x) { return x.value; }); };
+    var validate = function () {
+      var f = gb.elements, e = {};
+      if (!f.name.value.trim()) e.name = 'Please enter your name.';
+      if (!f.company.value.trim()) e.company = 'Please enter your company.';
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.email.value.trim())) e.email = 'Please enter a valid work email.';
+      if (!f.event_type.value) e.event_type = 'Please choose an event type.';
+      var n = Number(f.group_size.value);
+      if (!f.group_size.value || !Number.isInteger(n) || n < 8 || n > 200) e.group_size = 'Group size must be between 8 and 200.';
+      if (!f.preferred_date.value) e.preferred_date = 'Please choose a date.';
+      else if (f.preferred_date.value < f.preferred_date.min) e.preferred_date = 'Please pick a date at least 3 days from today.';
+      if (f.backup_date.value && f.backup_date.value < f.backup_date.min) e.backup_date = 'Please pick a backup date in the future, or leave it blank.';
+      if (!f.start_time.value) e.start_time = 'Please choose a start time.';
+      if (!f.budget.value) e.budget = 'Please choose a budget.';
+      if (!checked('neighborhoods').length) e.neighborhoods = 'Please choose at least one neighborhood.';
+      if (!f.consent.checked) e.consent = 'Please check the box so we can contact you about this event.';
+      return e;
+    };
+    var paint = function (errors) {
+      ['name', 'company', 'email', 'phone', 'event_type', 'group_size', 'preferred_date', 'backup_date', 'start_time', 'budget', 'neighborhoods', 'needs', 'details', 'consent']
+        .forEach(function (k) { showErr(k, errors[k]); });
+    };
+    // clear a field's error as soon as it's fixed
+    gb.addEventListener('change', function (ev) {
+      var wrap = ev.target.closest('[data-field]');
+      if (wrap && wrap.classList.contains('has-err')) { var k = wrap.dataset.field; showErr(k, validate()[k]); }
+    });
+    gb.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      gbAlert.hidden = true;
+      var errors = validate();
+      paint(errors);
+      var first = Object.keys(errors)[0];
+      if (first) {
+        gbAlert.textContent = 'Please fix the highlighted fields.'; gbAlert.hidden = false;
+        var el = document.getElementById('gb-' + first); if (el) el.focus();
+        return;
+      }
+      var f = gb.elements, data = {};
+      ['name', 'company', 'email', 'phone', 'event_type', 'group_size', 'preferred_date', 'backup_date', 'start_time', 'budget', 'details', 'website',
+        'source_url', 'utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { data[k] = f[k].value; });
+      data.neighborhoods = checked('neighborhoods'); data.needs = checked('needs'); data.consent = f.consent.checked;
+      var ts = gb.querySelector('[name="cf-turnstile-response"]'); if (ts) data['cf-turnstile-response'] = ts.value;
+      var btn = gb.querySelector('.gb-submit');
+      btn.disabled = true; btn.textContent = 'Sending...';
+      var fail = function (msg) {
+        btn.disabled = false; btn.textContent = 'Get my bar matches';
+        gbAlert.textContent = msg; gbAlert.hidden = false; gbAlert.focus && gbAlert.scrollIntoView({ block: 'center' });
+        if (window.turnstile) { try { window.turnstile.reset(); } catch (e) { /* ignore */ } }
+      };
+      fetch(gb.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (res) {
+          if (res && res.ok) {
+            gb.hidden = true;
+            if (res.reference) document.getElementById('gb-ref').textContent = ' (reference ' + res.reference + ')';
+            gbDone.hidden = false; gbDone.focus();
+            return;
+          }
+          if (res && res.errors) { paint(res.errors); var k = Object.keys(res.errors)[0]; var el = document.getElementById('gb-' + k); if (el) el.focus(); }
+          fail((res && res.message) || 'Something went wrong. Please try again, or email 215hhphilly@gmail.com.');
+        })
+        .catch(function () { fail('We couldn\'t reach the server. Check your connection and try again.'); });
+    });
+  }
 })();
