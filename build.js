@@ -31,7 +31,7 @@ const DEAL_TYPES = [
   ['food', 'Food'], ['oysters', 'Oysters'],
 ];
 const LATE_NIGHT_START = 21 * 60;
-// "Center City" is the whole downtown and has its own page (/guides/center-city/); bars tagged with it are around Broad & City Hall
+// "Center City" is the whole downtown and has its own page (/neighborhoods/center-city/, built with the guides); bars tagged with it are around Broad & City Hall
 const HOOD_RENAME = { 'Center City': 'Avenue of the Arts / City Hall' };
 const hoodName = (n) => HOOD_RENAME[(n || '').trim()] || n;
 const CENTER_CITY_HOODS = ['Rittenhouse', 'Midtown Village / Wash Sq West', 'Midtown Village', 'Washington Square West', 'Avenue of the Arts / City Hall', 'Center City', 'Old City / Society Hill', 'Old City', 'Society Hill', 'Logan Square', 'Chinatown'];
@@ -570,7 +570,7 @@ async function main() {
   const CENTER_CITY = new Set(CENTER_CITY_HOODS.map(slugify));
   const ccCount = hhVenues.filter((v) => CENTER_CITY.has(v.hoodSlug)).length;
   const hoodLinks = [...hoods.map((h) => ({ name: h.name, url: `neighborhoods/${h.slug}/`, count: h.count, hhCount: h.hhCount })),
-    ...(ccCount >= 5 ? [{ name: 'Center City', url: 'guides/center-city/', count: ccCount, hhCount: ccCount, all: true }] : [])]
+    ...(ccCount >= 5 ? [{ name: 'Center City', url: 'neighborhoods/center-city/', count: ccCount, hhCount: ccCount, all: true }] : [])]
     .sort((a, b) => a.name.localeCompare(b.name));
   console.log(`Avenue of the Arts / City Hall: ${(hoodMap.get(slugify('Avenue of the Arts / City Hall'))?.venues || []).map((v) => `${v.name} (${v.address})`).join('; ')}`);
   const hoodGrid = (from) => `<ul class="hood-grid">${hoodLinks.map((h) => `<li${h.all ? ' class="hood-all"' : ''}><a href="${href(from, h.url)}"><strong>${esc(h.name)}</strong><span>${h.all ? `All of downtown · ${h.count} with happy hours` : `${h.count} ${h.count === 1 ? 'bar' : 'bars'}${h.hhCount ? ` · ${h.hhCount} with happy hours` : ''}`}</span></a></li>`).join('')}</ul>`;
@@ -683,7 +683,7 @@ ${filterBar({ when: 'any', hoods, items: weekend })}${listHTML('weekend/index.ht
   const twPairs = pairs((v, b) => b.deals.some((d) => TW.test(d)));
   const twBars = [...new Set([...twSpecials.map((o) => o.v), ...venuesOf(twPairs)])];
   const guides = [
-    { slug: 'center-city', title: 'Center City', eyebrow: 'Center City',
+    { slug: 'center-city', dir: 'neighborhoods', title: 'Center City', eyebrow: 'Center City',
       h1: 'Center City happy hours',
       seo: 'Center City Philadelphia Happy Hours',
       desc: (n) => `Happy hours in Center City Philadelphia: Rittenhouse, Midtown Village, Washington Square West, Old City and more. Times and deals at ${n} bars.`,
@@ -710,7 +710,8 @@ ${filterBar({ when: 'any', hoods, items: weekend })}${listHTML('weekend/index.ht
       items: pairs((v, b) => b.deals.some(cheapDrink)) },
   ];
   for (const g of guides) {
-    g.p = `guides/${g.slug}/index.html`;
+    g.dir = g.dir || 'guides';   // Center City lives with the neighborhoods, not on /guides/
+    g.p = `${g.dir}/${g.slug}/index.html`;
     g.count = (g.bars || venuesOf(g.items)).length;
     g.live = g.count >= GUIDE_MIN;
     if (!g.live) continue;   // no page until it has enough bars
@@ -721,13 +722,13 @@ ${filterBar({ when: 'any', hoods, items: weekend })}${listHTML('weekend/index.ht
       page: { type: 'list' },
       lastmod: newest(g.bars || venuesOf(g.items)),
       schema: { '@context': 'https://schema.org', '@type': 'ItemList', name: g.seo, itemListElement: (g.bars || venuesOf(g.items)).map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: canonical(`bar/${v.slug}/`), name: v.name })) },
-      body: `<section class="hero hero-sm"><p class="eyebrow"><a href="${href(g.p, 'guides/')}">Guides</a> · ${esc(g.eyebrow)}</p><h1>${esc(g.h1)}</h1>
+      body: `<section class="hero hero-sm"><p class="eyebrow"><a href="${href(g.p, `${g.dir}/`)}">${g.dir === 'guides' ? 'Guides' : 'Neighborhoods'}</a> · ${esc(g.eyebrow)}</p><h1>${esc(g.h1)}</h1>
   <p class="lede">${esc(g.lede)} ${g.count} bars listed.</p></section>
 ${g.extra ? g.extra(g.p) : ''}${g.items.length ? filterBar({ when: 'any', hoods, items: g.items }) + listHTML(g.p, g.items) : ''}`,
     });
   }
   const guideCards = [
-    ...guides.filter((g) => g.live).map((g) => ({ url: `guides/${g.slug}/`, name: g.title, note: `${g.count} bars` })),
+    ...guides.filter((g) => g.live && g.dir === 'guides').map((g) => ({ url: `guides/${g.slug}/`, name: g.title, note: `${g.count} bars` })),
     ...(late.length ? [{ url: 'late-night/', name: 'Late night', note: `${lateBars} bars, after 9 pm` }] : []),
     ...(weekend.length ? [{ url: 'weekend/', name: 'Weekend', note: `${wkBars} bars, Sat & Sun` }] : []),
   ];
