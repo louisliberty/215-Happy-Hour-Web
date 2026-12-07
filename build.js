@@ -404,7 +404,7 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema)}</script
 </div>
 <footer class="foot"><div class="wrap">
   <p>215 Happy Hour is the go to source for <a href="${href(p, '')}">Philadelphia happy hours</a>.</p>
-  <p class="foot-days">${DAY_FULL.map((d) => `<a href="${href(p, d.toLowerCase() + '/')}">${d} happy hour</a>`).join('<span aria-hidden="true"> | </span>')}</p>
+  <p class="foot-days"><strong>Happy hours by day:</strong> ${DAY_FULL.map((d) => `<a href="${href(p, d.toLowerCase() + '/')}">${d}</a>`).join('<span aria-hidden="true"> | </span>')}</p>
   <p class="foot-small">Listings change. Confirm with the bar before you go. Please drink responsibly. · <a href="${href(p, 'group-bookings/')}">Group Bookings</a> · <a href="${href(p, 'for-bars/')}">Add or fix a listing</a></p>
   <p class="foot-small">© ${config.since}-${BUILD_DATE.getFullYear()}, 215HappyHour.com. All rights reserved.</p>
 </div></footer>
