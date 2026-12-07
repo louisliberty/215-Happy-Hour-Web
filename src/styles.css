@@ -452,7 +452,7 @@ select, input[type="search"], input[type="email"] {
 :root[data-theme="dark"] .gb-err { color: #f29a85; }
 .gb-alert { margin: 10px 0 0; padding: 10px 14px; border-radius: var(--r); border: 1px solid #a3341f; background: var(--amber-soft); font-weight: 600; }
 .gb-done { margin: 10px 0 4px; padding: 16px 18px; border-radius: var(--r); border: 1px solid var(--olive); background: var(--cream); }
-.gb-done h3 { margin: 0 0 4px; color: var(--olive-ink); font-size: 1.2rem; }
+.gb-done .gb-done-h { margin: 0 0 4px; color: var(--olive-ink); font-size: 1.2rem; font-weight: 700; }
 .gb-done p { margin: 0; }
 .gb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .gb-submit { justify-self: start; font: 700 1.05rem var(--f-body); padding: 12px 22px; min-height: 48px; border-radius: var(--r); border: 0; background: var(--olive); color: var(--paper); cursor: pointer; }

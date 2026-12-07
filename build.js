@@ -922,7 +922,7 @@ ${!hasHH && sameHood.length ? `<h2 class="sec-h">Other bars in ${esc(v.hood)}</h
 </ol>
 <section id="booking" class="gb-card" aria-labelledby="gb-h">
 <h2 class="sec-h" id="gb-h">Tell us about your group</h2>
-<div class="gb-done" id="gb-done" tabindex="-1" role="status" hidden><h3>Thanks, we've got it.</h3><p>We'll email you 2-3 bar matches, usually within one business day. A confirmation is on its way to your inbox<span id="gb-ref"></span>.</p></div>
+<div class="gb-done" id="gb-done" tabindex="-1" role="status" hidden><p class="gb-done-h">Thanks, we've got it.</p><p>We'll email you 2-3 bar matches, usually within one business day. A confirmation is on its way to your inbox<span id="gb-ref"></span>.</p></div>
 <div class="gb-alert" id="gb-alert" role="alert" hidden></div>
 <form id="gb-form" class="gb-form" action="/api/group-booking.php" method="post" novalidate>
   <p class="muted small">Fields marked ${req.replace(' aria-hidden="true"', '')} are required.</p>
