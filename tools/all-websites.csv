@@ -62,11 +62,11 @@ row,name,address,website
 227,947 Adk Enterprises,947 E Passyunk Ave,http://www.divevisual.com/
 230,Abe Fisher,1605-27 Sansom St,https://abefisherphilly.com
 233,Abyssinia Restaurant,229 S 45th St,http://abyssiniarestaurantpa.com/
-235,ACME Markets,2101-41 Cottman Ave,https://local.acmemarkets.com/pa/philadelphia/2101-41-cottman-ave.html
+235,ACME Markets,29 Snyder Ave,https://local.acmemarkets.com/pa/philadelphia/29-snyder-ave.html
 236,ACME Markets,6601 Roosevelt Blvd,https://local.acmemarkets.com/pa/philadelphia/6601-roosevelt-blvd.html
-238,ACME Markets,920 Red Lion Rd,https://local.acmemarkets.com/pa/philadelphia/920-red-lion-rd.html
-239,ACME Markets,1001 South St,https://local.acmemarkets.com/pa/philadelphia/1001-south-st.html
-240,ACME Markets,29 Snyder Ave,https://local.acmemarkets.com/pa/philadelphia/29-snyder-ave.html
+238,ACME Markets,2101-41 Cottman Ave,https://local.acmemarkets.com/pa/philadelphia/2101-41-cottman-ave.html
+239,ACME Markets,920 Red Lion Rd,https://local.acmemarkets.com/pa/philadelphia/920-red-lion-rd.html
+240,ACME Markets,1001 South St,https://local.acmemarkets.com/pa/philadelphia/1001-south-st.html
 243,Adams Family Tavern,4690 Castor Ave,http://patscafephilly.com
 244,Adelita Taqueria And Restaurant Number 2,1108-10 S 9th St,http://adelitarestaurant.com/
 245,Adobe Cafe II,736-738 S 8th St,http://adobecafephilly.com/
@@ -74,8 +74,8 @@ row,name,address,website
 248,Aka Rs Liquor,135 S 18th St,http://www.akitchenandbar.com/
 249,Aki Nom Nom,1210 Walnut St,http://akiphilly.com/
 250,Aleksandar,124-126 S 19th St,https://restaurantaleksandar.com/
-253,Alice,235 S 15th St First Floor,https://www.alicepizza.it/
-254,Alice,901 Christian St,https://www.alicephiladelphia.com/
+253,Alice,901 Christian St,https://www.alicephiladelphia.com/
+254,Alice,235 S 15th St First Floor,https://www.alicepizza.it/
 255,Allegro Pizza,3942 Spruce St,http://www.allegropizza.com/
 256,Almyra,1612-34 Chancellor St,http://www.almyrarestaurant.com/
 257,Aloft Philadelphia Airport,4301 Island Ave,https://www.marriott.com/en-us/hotels/phlai-aloft-philadelphia-airport/overview/
@@ -84,9 +84,9 @@ row,name,address,website
 261,Ambrosia Ristorante,231-233 S 24th St,http://www.ambrosiabyob.com/
 262,Amc Fashion District 8,901 Market St,https://order.mealkeyway.com/merchant/3430506f4873466d434463746a3674794c2b796f41673d3d/main
 263,Amc North Broad Street 7,1600 N Broad St,https://www.amctheatres.com/
-280,Applebee's Neighborhood Grill & Bar,2501 Aramingo Ave,https://restaurants.applebees.com/en-us/pa/philadelphia/2501-aramingo-ave.-98014
 281,Applebee's Neighborhood Grill & Bar,9142 Roosevelt Blvd,https://restaurants.applebees.com/en-us/pa/philadelphia/9142-roosevelt-blvd.-94089
-283,Applebee's Neighborhood Grill & Bar,2539-53 Castor Ave,https://restaurants.applebees.com/en-us/pa/philadelphia/2535-37-castor-avenue-75005
+282,Applebee's Neighborhood Grill & Bar,2539-53 Castor Ave,https://restaurants.applebees.com/en-us/pa/philadelphia/2535-37-castor-avenue-75005
+283,Applebee's Neighborhood Grill & Bar,2501 Aramingo Ave,https://restaurants.applebees.com/en-us/pa/philadelphia/2501-aramingo-ave.-98014
 290,Arramama,951-955 Frankford Ave,http://thebarbaryphl.com/
 292,Ashford Trs Philly,9000 Bartram Ave,https://www.hilton.com
 301,Bamboo Bar,6238-40 Bustleton Ave,http://www.clubplanet.com/Venues/132674/Philadelphia/Bamboo-Loung
@@ -152,7 +152,7 @@ row,name,address,website
 401,Cappie's,1503 S 13th St,https://www.cafecapistranorestaurant.com
 402,Capri,757 S Front St,https://capriphilly.com/
 403,Capriccio Cafe At Cret Park,110 N 16th St,http://www.capricciocafe.com/
-404,Carbon Copy,701 S 50th St,http://carboncopyphilly.com/
+405,Carbon Copy,701 S 50th St,http://carboncopyphilly.com/
 406,Carolina Market,2952-54 Ridge Ave,https://www.carolinasupermarket.com
 407,Carolyn's Modern Vietnamese,2015 Walnut St,http://www.therevolutiontaco.com
 409,Cartesian Brewing,1324-26 E Passyunk Ave,http://www.cartesianbrewing.com/
@@ -174,7 +174,7 @@ row,name,address,website
 438,Cherry St Tavern,129 N 22nd St,http://www.cherrysttavern.com/
 439,Chestnut Barriga,703 Chestnut St,http://www.DonBarriga.com/
 440,Chestnut Grill,8229 Germantown Ave,https://chestnuthillhotel.com/philadelphia
-445,Chickie's & Pete's Cafe,1526 Packer Ave,http://www.chickiesandpetes.com
+444,Chickie's & Pete's Cafe,1526 Packer Ave,http://www.chickiesandpetes.com
 448,Chili's Grill & Bar,1239 Filbert St,https://www.chilis.com/
 450,China Gourmet,2842 St Vincent St,http://www.phillychinagourmet.com
 454,Chris' Jazz Cafe,1421 Sansom St,http://www.chrisjazzcafe.com/
@@ -228,8 +228,8 @@ row,name,address,website
 537,Dilworth Park Cafe,1 S 15th St,http://www.ccdparks.org/dilworth-park
 538,Dirty Frank's Bar,347-349 S 13th St,http://www.dirtyfranksbar.com
 544,Dock Street Brewery South,2118 Washington Ave,http://www.dockstreetbeer.com/dock-street-south-point-breeze
-545,Dolgencorp,1001 N 2nd St Ste 7,https://www.dollargeneral.com/store-directory/pa/philadelphia/18538
-546,Dolgencorp,1901 Callowhill St,https://www.dollargeneral.com/store-directory/pa/philadelphia/23474
+545,Dolgencorp,1901 Callowhill St,https://www.dollargeneral.com/store-directory/pa/philadelphia/23474
+546,Dolgencorp,1001 N 2nd St Ste 7,https://www.dollargeneral.com/store-directory/pa/philadelphia/18538
 548,Doniel,1264-66 S 22nd St,http://23cafe.eckhost.com/
 549,Doomed Ventures,421 N 7th St Ste 102,http://doom.bar/
 553,Doubletree By Hilton Philadelphia,4509 Island Ave,https://www.hilton.com/en/hotels/phldadt-doubletree-philadelphia-airport
@@ -266,7 +266,7 @@ row,name,address,website
 616,Fishtown Tavern,1301 Frankford Ave,http://fishtowntavern.com/
 617,Fitler Space,2229 Spruce St,http://mamapalmas.yolasite.com
 619,Fitz On 4th,743 S 4th St,https://www.fitzon4th.com/
-620,Five Iron Golf,27 E Allen St,https://fiveirongolf.com/locations/philadelphia-fishtown/
+621,Five Iron Golf,27 E Allen St,https://fiveirongolf.com/locations/philadelphia-fishtown/
 622,Five Iron Golf Philadelphia,2116 Chestnut St,https://thefiveiron.com/
 625,Flight Club,1417 Walnut St,https://flightclubdartsusa.com/philadelphia/philadelphia
 627,Fond Bistro,1537 South 11th St,http://www.fondphilly.com/
@@ -498,9 +498,9 @@ row,name,address,website
 1053,Nom Wah,218 N 13th St,http://nomwah.com/
 1058,Oasis Club,6798 Essington Ave,https://oasisclubphilly.com/
 1065,Old English Style Pizza And Steaks,2767 Orthodox St,http://oldenglishstylepizza.dinehere.us
-1066,Old Nelson Food Company,3400 Lancaster Ave Unit 2,http://blazepizza.com/locations/philadelphia-drexel-university/
+1066,Old Nelson Food Company,1833 Jfk Blvd,http://www.oldnelsonfood.com/
 1067,Old Nelson Food Company,1100 W Montgomery Ave Space D,https://locations.blazepizza.com/pa/philadelphia/1100-w.-montgomery-ave.
-1068,Old Nelson Food Company,1833 Jfk Blvd,http://www.oldnelsonfood.com/
+1068,Old Nelson Food Company,3400 Lancaster Ave Unit 2,http://blazepizza.com/locations/philadelphia-drexel-university/
 1073,Old Original Nick's,2149 S 20th St,https://www.nicksroastbeef.com/
 1074,Olympia Gyro,1136 Arch St Unit 436 & 488,http://www.foxandsonphilly.com
 1075,Omars 5th,5048-50 N 5th St,http://chihuahuabar5050.weebly.com/
@@ -508,7 +508,7 @@ row,name,address,website
 1078,Orocovis Bar,400-402 W Cumberland St,http://www.philadelphiaeagles.com/.../where-to-watch.html
 1079,Ortnolibs,847 N 3rd St,http://www.ortliebsphilly.com/
 1080,Osteria,630-640 N Broad St,http://osteriaphilly.com/
-1081,Other Half Brewery,1000-1002 Canal St,https://otherhalfbrewing.com
+1081,Other Half Brewing,1000-1002 Canal St,https://otherhalfbrewing.com
 1082,Ottos Taproom,1216 N 29th St,http://www.ottostaproom.com/
 1083,Oyster House,8500 Essington Ave 2nd Fl B&C Connector Space #bc13,https://www.stellarairportstores.com
 1084,Ozzie Corner Tavern,2678 Lefevre St,http://ozzies-corner-tavern.edan.io
@@ -539,7 +539,7 @@ row,name,address,website
 1138,Pietro's Walnut Pizzeria,1714 Walnut St,http://www.pietrospizza.com
 1140,Piggies,2101 York St,https://the-monkey-club.hub.biz
 1144,Pjp Marketplace #1,3899 Aramingo Ave,https://www.pjpmarketplacestores.com
-1149,Plaza Garibaldi,935 Washington Ave,http://www.plazagaribaldiphilly.net/
+1148,Plaza Garibaldi,935 Washington Ave,http://www.plazagaribaldiphilly.net/
 1150,Please Touch Museum,Memorial Hall West Park 4231 Avenue Of The Republic,https://www.pleasetouchmuseum.org/
 1151,Plenty Rittenhouse,1602 Spruce St,http://plentyphiladelphia.com
 1156,Popi's Restaurant,3120 S 20th St,http://www.popisrestaurant.com/
@@ -602,8 +602,8 @@ row,name,address,website
 1267,Seorabol,1326 Spruce St Unit C3,http://seorabolcentercity.com/
 1268,Seven Mountaintop,720-724 Arch St,http://reservelounge.com/
 1269,Seven Penn Center,"1635 Market St, Lower Level",http://ordernothingbutlovesoulfoodcatering2.com/
-1272,Shake Shack,2000-02 Sansom St,https://www.shakeshack.com/location/center-city-rittenhouse-pa
-1273,Shake Shack,105 S 12th St,https://www.shakeshack.com/location/midtown-village-12th-chestnut-pa
+1272,Shake Shack,105 S 12th St,https://www.shakeshack.com/location/midtown-village-12th-chestnut-pa
+1273,Shake Shack,2000-02 Sansom St,https://www.shakeshack.com/location/center-city-rittenhouse-pa
 1275,Shan Chuan Restaurant,4211 Ridge Ave,https://shanchuaneastfalls.com/
 1276,Sheraton University City Hotel,NE Corner 36th & Chestnut Sts,https://www.marriott.com/en-us/hotels/phlus-sheraton-philadelphia-university-city-hotel/overview/
 1281,Shoprite Of Fox Street,2800 Fox St,https://location.westernunion.com/us/pa/philadelphia/4967a62cdc71904c29848e671c1ba3e0
@@ -663,19 +663,19 @@ row,name,address,website
 1386,The Down Home Diner,45 N 12th St Reading Terminal Mrkt,http://www.downhomediner.net/
 1387,The Franklin Institute,222 N 20th St,http://www.fi.edu/
 1388,The Fresh Grocer,5601 Chestnut St,http://www.thefreshgrocer.com/
-1389,The Frosted Mug,7010 Germantown Ave,https://local.acmemarkets.com/pa/philadelphia/7010-germantown-ave.html
-1390,The Frosted Mug,5927-59 Ridge Ave,https://local.acmemarkets.com/pa/philadelphia/5927-59-ridge-ave.html
-1391,The Frosted Mug,6640 Oxford Ave,https://local.acmemarkets.com/pa/philadelphia/6640-oxford-ave.html
-1393,The Frosted Mug,7700 Crittenden St,https://local.acmemarkets.com/pa/philadelphia/7700-crittenden-st.html
-1394,The Frosted Mug,8200 Roosevelt Blvd,https://local.acmemarkets.com/pa/philadelphia/8200-roosevelt-blvd.html
-1395,The Frosted Mug,4001 Walnut St,https://local.acmemarkets.com/pa/philadelphia/4001-walnut-st.html
-1396,The Frosted Mug,309 S 5th St,https://local.acmemarkets.com/pa/philadelphia/309-s-5th-st.html
-1397,The Frosted Mug,3200-09 Red Lion Rd,https://local.acmemarkets.com/pa/philadelphia/3200-09-red-lion-rd.html
-1398,The Giant Company,60 N 23rd St,https://stores.giantfoodstores.com/6561
-1399,The Giant Company,1004 N 2nd St,https://giantfoodstores.com/pages/heirloom-market
-1401,The Giant Company,701 Cathedral Rd,https://stores.giantfoodstores.com/pa/philadelphia/701-cathedral-rd
-1402,The Giant Company,2201 Cottman Ave Ste 001,https://giantfoodstores.com
-1405,The Giant Company,1403 S Christopher Columbus Blvd,https://stores.giantfoodstores.com/pa/philadelphia/1403-s-christopher-columbus-blvd
+1389,The Frosted Mug,309 S 5th St,https://local.acmemarkets.com/pa/philadelphia/309-s-5th-st.html
+1391,The Frosted Mug,7010 Germantown Ave,https://local.acmemarkets.com/pa/philadelphia/7010-germantown-ave.html
+1392,The Frosted Mug,5927-59 Ridge Ave,https://local.acmemarkets.com/pa/philadelphia/5927-59-ridge-ave.html
+1393,The Frosted Mug,3200-09 Red Lion Rd,https://local.acmemarkets.com/pa/philadelphia/3200-09-red-lion-rd.html
+1394,The Frosted Mug,7700 Crittenden St,https://local.acmemarkets.com/pa/philadelphia/7700-crittenden-st.html
+1395,The Frosted Mug,8200 Roosevelt Blvd,https://local.acmemarkets.com/pa/philadelphia/8200-roosevelt-blvd.html
+1396,The Frosted Mug,4001 Walnut St,https://local.acmemarkets.com/pa/philadelphia/4001-walnut-st.html
+1397,The Frosted Mug,6640 Oxford Ave,https://local.acmemarkets.com/pa/philadelphia/6640-oxford-ave.html
+1398,The Giant Company,2303 Bainbridge St,https://giantfoodstores.com/pages/heirloom-market
+1400,The Giant Company,60 N 23rd St,https://stores.giantfoodstores.com/6561
+1401,The Giant Company,2201 Cottman Ave Ste 001,https://giantfoodstores.com
+1403,The Giant Company,1403 S Christopher Columbus Blvd,https://stores.giantfoodstores.com/pa/philadelphia/1403-s-christopher-columbus-blvd
+1405,The Giant Company,701 Cathedral Rd,https://stores.giantfoodstores.com/pa/philadelphia/701-cathedral-rd
 1406,The Good King,614 S 7th St,http://thegoodkingtavern.com
 1407,The Grape,105-107 Grape St,https://www.graperoommusic.com
 1408,The Happy Rooster,118 S 16th St & 1604 Sansom St,http://www.thehappyrooster.com
@@ -741,8 +741,8 @@ row,name,address,website
 1526,Wharton Executive Education Center,255 S 38th St,http://executiveeducation.wharton.upenn.edu/
 1528,White Dog Cafe,3420-24 Sansom St,https://whitedog.com/universitycity/
 1529,Whizville,"1123 S Broad St, Basement",hiphempcafe.com
-1530,Whole Foods Market Group,2101 Pennsylvania Ave,https://www.wholefoodsmarket.com/stores/phillycentercity
-1531,Whole Foods Market Group,929 South St,https://www.wholefoodsmarket.com/stores/southstreet
+1530,Whole Foods Market Group,929 South St,https://www.wholefoodsmarket.com/stores/southstreet
+1531,Whole Foods Market Group,2101 Pennsylvania Ave,https://www.wholefoodsmarket.com/stores/phillycentercity
 1535,Wissahickon Brewing Company,3705 W School House Ln,http://www.wissahickonbrew.com/
 1536,Wissahickon Brewing Company Olde Kensington,1526 N American St,https://www.wissahickonbrew.com/kensington/
 1538,Wm. Mulherin's Sons,1355 N Front St,https://www.wmmulherinssons.com/fishtown
@@ -786,7 +786,7 @@ L2,1518 Bar & Grill,1518 Sansom St,http://1518barandgrill.com/happy-hour/
 L3,Recipe Philly,1401 Arch St,https://www.recipe-philly.com/menus/
 L5,Interstate Drafthouse,1235 E Palmer St,https://interstatedrafthouse.com/weekly-specials/
 L6,Hard Rock Cafe,1113-31 Market St,https://cafe.hardrock.com/philadelphia/files/5463/happy_hour_2026.pdf
-L8,Loch Bar Philly,301 S Broad St,https://lochbar.com/philly/wp-content/uploads/sites/6/2026/05/LochPhilly_HH_5.23.26.pdf
+L8,Loch Bar Philly,301 S Broad St,https://lochbar.com/philly/wp-content/uploads/sites/6/2026/12/LochPhilly_HH_12.3.26.pdf
 L10,Vedge,1221-23 Locust St,https://www.vedgerestaurant.com/happyhour
 L13,La Chinesca,1036 Spring Garden St,https://www.lachinescaphl.com/menu
 L16,Santucci's Original Square Pizza,655-659 N Broad St,https://www.santuccispizza.com/specials/
@@ -831,7 +831,7 @@ L84,Good Dog Bar,224 S 15th St,https://gooddogbar.com/menu/
 L87,Cormorant Corner Bar,2301 Frankford Ave,https://www.cormorantphl.com/drinkmenu
 L90,Lion Sports Bar,1021 Arch St,https://lionsportsbar.com/happy-hour/
 L92,Barbuzzo,110 South 13th St,http://www.barbuzzo.com/Pdfs/HAPPYHOUR41225.pdf
-L93,Terra Grill,1099 Germantown Ave,https://terragrillrestaurant.com/wp-content/uploads/2026/10/Terra-Grill-Happy-Hour-6x9-Spring-2026-embedded_new-cocktails.pdf
+L93,Terra Grill,1099 Germantown Ave,https://terragrillrestaurant.com/wp-content/uploads/2026/12/Terra-Grill-Happy-Hour_Fall-Winter.pdf
 L95,Jerry's Bar,129 W Laurel St,https://jerrysbarphilly.com/menus/happy-hour/
 L96,Spasso Italian Grill,30-34 S Front St,https://www.spassoitaliangrill.com/philadelphia-happy-hour
 L99,Cavanaugh's Headhouse,421 S 2nd St,https://www.cavsheadhouse.com/sports
@@ -842,7 +842,7 @@ L105,Puttshack Philadelphia Liberty,1625 Chestnut St Unit 142,https://www.puttsh
 L106,Ruth's Chris Steak House,1800 Market St,https://www.ruthschris.com/menu/appetizers
 L107,Village Whiskey,116 & 118 S 20th St,https://www.villagewhiskey.com/uploads/141814VWHappyHourMenu0326NoCropLines.pdf
 L108,Landmark Americana Tap And Grill,3333 Market St,https://www.landmarkamericana.com/s/UC-WEB-FEATURES-2026.pdf
-L109,White Dog Cafe,3420-24 Sansom St,https://whitedog.com/cmsAdmin/uploads/wduc-happy-hour-menu-9-10-26.pdf
+L109,White Dog Cafe,3420-24 Sansom St,https://whitedog.com/cmsAdmin/uploads/wduc-happy-hour-menu-12-10-26.pdf
 L111,Pub & Kitchen,1946 Lombard St,https://www.thepubandkitchen.com/menus/
 L112,Jaffa Bar,1625-27 N Howard St,https://www.jaffabarphilly.com/happyhour
 L114,Sor Ynez,246 W Berks St Unit D,https://www.sorynez.com/s/SOR_HH_10-5-26.pdf
@@ -859,3 +859,4 @@ L131,U Bar,1220 Locust St,https://www.ubarphilly.com/happy-hour
 L132,Gaul & Co,2619 E Indiana Avenue,https://www.gaulandco.com/copy-of-specials
 L133,Mixto Restaurante,1141-1143 Pine St,https://mixtorestaurante.com/happy-hour-center-city/
 L138,Philadelphia Brewing Company,2423-39 Amber St,https://philadelphiabrewing.com/events/
+L139,Other Half Brewing,1000-1002 Canal St,https://otherhalfbrewing.com/event/clone-philly-happy-hour-2026-12-22/
